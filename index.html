@@ -39,6 +39,11 @@
       padding: 18px;
     }
 
+    body.mini {
+      place-items: start;
+      padding: 6px;
+    }
+
     .scorebug {
       width: min(1120px, calc(100vw - 24px));
       min-height: 112px;
@@ -60,6 +65,17 @@
       gap: 10px;
     }
 
+    body.mini .scorebug {
+      width: min(430px, calc(100vw - 8px));
+      min-height: 82px;
+      grid-template-columns: minmax(0, 1fr) 88px minmax(0, 1fr);
+      gap: 8px;
+      padding: 7px 9px;
+      border-color: rgba(255, 255, 255, 0.22);
+      background: linear-gradient(135deg, rgba(4, 15, 23, 0.92), rgba(7, 18, 28, 0.84));
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+    }
+
     .team {
       display: grid;
       grid-template-columns: 56px minmax(0, 1fr);
@@ -71,6 +87,15 @@
     .team.away {
       grid-template-columns: minmax(0, 1fr) 56px;
       text-align: right;
+    }
+
+    body.mini .team {
+      grid-template-columns: 28px minmax(0, 1fr);
+      gap: 6px;
+    }
+
+    body.mini .team.away {
+      grid-template-columns: minmax(0, 1fr) 28px;
     }
 
     .badge {
@@ -86,10 +111,44 @@
       color: var(--accent);
     }
 
+    .badge.flag {
+      color: var(--text);
+      overflow: hidden;
+      font-size: 0;
+      font-weight: 400;
+      line-height: 1;
+    }
+
+    .badge.flag img {
+      width: 42px;
+      height: 30px;
+      display: block;
+      object-fit: cover;
+      border-radius: 3px;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18);
+    }
+
     .compact .badge {
       width: 44px;
       height: 44px;
       font-size: 13px;
+    }
+
+    body.mini .badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      font-size: 11px;
+    }
+
+    body.mini .badge.flag {
+      font-size: 0;
+    }
+
+    body.mini .badge.flag img {
+      width: 24px;
+      height: 17px;
+      border-radius: 2px;
     }
 
     .team-name {
@@ -106,6 +165,13 @@
       font-size: 21px;
     }
 
+    body.mini .team-name {
+      font-size: 18px;
+      line-height: 1;
+      letter-spacing: 0;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+    }
+
     .team-label {
       margin-top: 5px;
       overflow: hidden;
@@ -118,12 +184,22 @@
       text-transform: uppercase;
     }
 
+    body.mini .team-label {
+      display: none;
+    }
+
     .center {
       min-width: 224px;
       display: grid;
       justify-items: center;
       gap: 6px;
       padding: 2px 8px;
+    }
+
+    body.mini .center {
+      min-width: 88px;
+      gap: 2px;
+      padding: 0;
     }
 
     .score {
@@ -143,10 +219,20 @@
       font-size: 40px;
     }
 
+    body.mini .score {
+      grid-template-columns: 32px 10px 32px;
+      gap: 3px;
+      font-size: 31px;
+    }
+
     .dash {
       color: var(--muted);
       font-size: 28px;
       font-weight: 800;
+    }
+
+    body.mini .dash {
+      font-size: 16px;
     }
 
     .status-row {
@@ -169,6 +255,18 @@
       text-transform: uppercase;
     }
 
+    body.mini .status-row {
+      min-height: 15px;
+      gap: 4px;
+    }
+
+    body.mini .status {
+      padding: 2px 5px;
+      border-radius: 3px;
+      font-size: 8px;
+      letter-spacing: 0.06em;
+    }
+
     .status.live {
       background: rgba(255, 77, 93, 0.18);
       color: #fff;
@@ -186,10 +284,21 @@
       vertical-align: 1px;
     }
 
+    body.mini .status.live::before {
+      width: 5px;
+      height: 5px;
+      margin-right: 4px;
+      box-shadow: 0 0 0 3px rgba(255, 77, 93, 0.16);
+    }
+
     .meta {
       color: var(--muted);
       font-size: 13px;
       font-weight: 650;
+    }
+
+    body.mini .meta {
+      display: none;
     }
 
     .scorers {
@@ -214,6 +323,29 @@
 
     .scorers .away-scorers {
       text-align: right;
+    }
+
+    body.mini .scorers {
+      width: min(430px, calc(100vw - 8px));
+      grid-template-columns: 1fr;
+      gap: 2px;
+      margin-top: 4px;
+      padding: 5px 8px;
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      border-radius: 6px;
+      background: rgba(3, 12, 18, 0.64);
+      color: rgba(247, 251, 255, 0.94);
+      font-size: 12px;
+      line-height: 1.15;
+    }
+
+    body.mini .scorers div {
+      white-space: normal;
+      max-height: 28px;
+    }
+
+    body.mini .scorers .away-scorers {
+      text-align: left;
     }
 
     .hidden {
@@ -269,6 +401,31 @@
         text-align: left;
       }
     }
+
+    body.mini .scorebug {
+      grid-template-columns: minmax(0, 1fr) 88px minmax(0, 1fr);
+    }
+
+    body.mini .center {
+      order: 0;
+    }
+
+    body.mini .team.away {
+      grid-template-columns: minmax(0, 1fr) 28px;
+      text-align: right;
+    }
+
+    body.mini .team.away .badge {
+      order: 0;
+    }
+
+    body.mini .scorers {
+      grid-template-columns: 1fr;
+    }
+
+    body.mini .scorers .away-scorers {
+      text-align: left;
+    }
   </style>
 </head>
 <body>
@@ -319,6 +476,7 @@
       team: params.get("team"),
       mode: (params.get("mode") || "auto").toLowerCase(),
       interval: Math.max(15, Number(params.get("interval") || 30)),
+      mini: !["1", "true", "yes"].includes((params.get("full") || "").toLowerCase()),
       compact: ["1", "true", "yes"].includes((params.get("compact") || "").toLowerCase()),
       showScorers: !["0", "false", "no"].includes((params.get("scorers") || "1").toLowerCase())
     };
@@ -346,6 +504,10 @@
       els.scorebug.classList.add("compact");
     }
 
+    if (options.mini) {
+      document.body.classList.add("mini");
+    }
+
     function text(value, fallback = "") {
       if (value === null || value === undefined) return fallback;
       const str = String(value);
@@ -371,6 +533,80 @@
       if (!words.length) return "T";
       if (words.length === 1) return words[0].slice(0, 3).toUpperCase();
       return words.slice(0, 3).map((word) => word[0]).join("").toUpperCase();
+    }
+
+    const countryCodes = {
+      "Algeria": "DZ",
+      "Argentina": "AR",
+      "Australia": "AU",
+      "Austria": "AT",
+      "Belgium": "BE",
+      "Bosnia and Herzegovina": "BA",
+      "Brazil": "BR",
+      "Canada": "CA",
+      "Cape Verde": "CV",
+      "Colombia": "CO",
+      "Croatia": "HR",
+      "Curaçao": "CW",
+      "Curacao": "CW",
+      "Czech Republic": "CZ",
+      "Democratic Republic of the Congo": "CD",
+      "DR Congo": "CD",
+      "Ecuador": "EC",
+      "Egypt": "EG",
+      "England": "GB",
+      "France": "FR",
+      "Germany": "DE",
+      "Ghana": "GH",
+      "Haiti": "HT",
+      "Iran": "IR",
+      "Iraq": "IQ",
+      "Ivory Coast": "CI",
+      "Japan": "JP",
+      "Jordan": "JO",
+      "Mexico": "MX",
+      "Morocco": "MA",
+      "Netherlands": "NL",
+      "New Zealand": "NZ",
+      "Norway": "NO",
+      "Panama": "PA",
+      "Paraguay": "PY",
+      "Portugal": "PT",
+      "Qatar": "QA",
+      "Saudi Arabia": "SA",
+      "Scotland": "GB",
+      "Senegal": "SN",
+      "South Africa": "ZA",
+      "South Korea": "KR",
+      "Spain": "ES",
+      "Sweden": "SE",
+      "Switzerland": "CH",
+      "Tunisia": "TN",
+      "Turkey": "TR",
+      "United States": "US",
+      "USA": "US",
+      "Uruguay": "UY",
+      "Uzbekistan": "UZ"
+    };
+
+    function flagEmoji(name) {
+      const code = countryCodes[text(name)];
+      if (!code) return "";
+      return code
+        .toUpperCase()
+        .replace(/./g, (char) => String.fromCodePoint(127397 + char.charCodeAt(0)));
+    }
+
+    function setBadge(element, name) {
+      const code = countryCodes[text(name)];
+      if (code) {
+        element.innerHTML = `<img alt="" src="https://flagcdn.com/w40/${code.toLowerCase()}.png">`;
+        element.classList.add("flag");
+        return;
+      }
+
+      element.textContent = initials(name);
+      element.classList.remove("flag");
     }
 
     function isLive(game) {
@@ -467,8 +703,8 @@
 
       els.homeName.textContent = home;
       els.awayName.textContent = away;
-      els.homeBadge.textContent = initials(home);
-      els.awayBadge.textContent = initials(away);
+      setBadge(els.homeBadge, home);
+      setBadge(els.awayBadge, away);
       els.homeScore.textContent = homeScore;
       els.awayScore.textContent = awayScore;
       els.homeLabel.textContent = text(game.home_team_label, "Home");
@@ -485,8 +721,10 @@
       }
 
       if (options.showScorers && (homeScorers.length || awayScorers.length) && !options.compact) {
-        els.homeScorers.textContent = homeScorers.join(" · ");
-        els.awayScorers.textContent = awayScorers.join(" · ");
+        els.homeScorers.textContent = homeScorers.length ? `${flagEmoji(home)} ${homeScorers.join(" · ")}`.trim() : "";
+        els.awayScorers.textContent = awayScorers.length ? `${flagEmoji(away)} ${awayScorers.join(" · ")}`.trim() : "";
+        els.homeScorers.classList.toggle("hidden", !homeScorers.length);
+        els.awayScorers.classList.toggle("hidden", !awayScorers.length);
         els.scorers.classList.remove("hidden");
       } else {
         els.scorers.classList.add("hidden");

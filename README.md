@@ -7,7 +7,7 @@ Widget gratis y local para mostrar resultados del Mundial 2026 en OBS como Brows
 1. En OBS, agrega `+` -> `Browser`.
 2. Activa `Local file`.
 3. Selecciona `index.html`.
-4. Usa tamaño recomendado `1120 x 150`.
+4. Usa tamaño recomendado `430 x 120` para esquina de stream.
 
 La API usada es `https://worldcup26.ir/get/games`, del proyecto open source:
 https://github.com/rezarahiminia/worldcup2026
@@ -34,6 +34,14 @@ Elegir modo:
 index.html?mode=live
 index.html?mode=next
 index.html?mode=latest
+```
+
+El modo por defecto es el formato chico para stream, con banderas y goleadores en líneas separadas.
+
+Volver al formato ancho anterior:
+
+```text
+index.html?full=1
 ```
 
 Modo compacto:
