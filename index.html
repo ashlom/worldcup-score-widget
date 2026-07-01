@@ -44,8 +44,22 @@
       padding: 6px;
     }
 
-    .scorebug {
+    .top-row {
       width: min(1120px, calc(100vw - 24px));
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0;
+      align-items: stretch;
+    }
+
+    body.mini .top-row {
+      width: min(430px, calc(100vw - 8px));
+      grid-template-columns: 54px minmax(0, 1fr);
+      gap: 4px;
+    }
+
+    .scorebug {
+      width: 100%;
       min-height: 112px;
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
@@ -65,15 +79,99 @@
       gap: 10px;
     }
 
+    .kickoff {
+      display: none;
+    }
+
     body.mini .scorebug {
-      width: min(430px, calc(100vw - 8px));
       min-height: 82px;
-      grid-template-columns: minmax(0, 1fr) 88px minmax(0, 1fr);
-      gap: 8px;
+      grid-template-columns: minmax(0, 1fr) 70px minmax(0, 1fr);
+      gap: 7px;
       padding: 7px 9px;
       border-color: rgba(255, 255, 255, 0.22);
       background: linear-gradient(135deg, rgba(4, 15, 23, 0.92), rgba(7, 18, 28, 0.84));
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+    }
+
+    body.mini .kickoff {
+      min-width: 0;
+      height: 82px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      align-items: center;
+      gap: 0;
+      color: rgba(247, 251, 255, 0.9);
+      line-height: 1;
+      font-weight: 850;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+      perspective: 180px;
+    }
+
+    .time-part {
+      position: relative;
+      width: 100%;
+      height: 82px;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-right-width: 0;
+      border-radius: 0;
+      background: linear-gradient(180deg, rgba(21, 51, 69, 0.98) 0 49%, rgba(0, 0, 0, 0.34) 50%, rgba(13, 36, 54, 0.98) 51% 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 3px 8px rgba(0, 0, 0, 0.22);
+      font-size: 37px;
+      font-weight: 950;
+      letter-spacing: 0;
+    }
+
+    .time-part:first-child {
+      border-radius: 7px 0 0 7px;
+    }
+
+    .time-part:last-child {
+      border-right-width: 1px;
+      border-radius: 0 7px 7px 0;
+    }
+
+    .time-part::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 1px;
+      background: rgba(0, 0, 0, 0.42);
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .time-part::before {
+      content: attr(data-value);
+      position: absolute;
+      inset: 0 0 50%;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      border-radius: 4px 4px 0 0;
+      background: linear-gradient(180deg, rgba(29, 49, 62, 0.98), rgba(10, 24, 34, 0.98));
+      transform-origin: bottom;
+      opacity: 0;
+    }
+
+    .kickoff.flip .time-part::before {
+      animation: flipFold 540ms cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+
+    @keyframes flipFold {
+      0% {
+        opacity: 0.96;
+        transform: rotateX(0deg);
+      }
+
+      100% {
+        opacity: 0.14;
+        transform: rotateX(-88deg);
+      }
     }
 
     .team {
@@ -197,7 +295,7 @@
     }
 
     body.mini .center {
-      min-width: 88px;
+      min-width: 70px;
       gap: 2px;
       padding: 0;
     }
@@ -220,9 +318,9 @@
     }
 
     body.mini .score {
-      grid-template-columns: 32px 10px 32px;
+      grid-template-columns: 26px 8px 26px;
       gap: 3px;
-      font-size: 31px;
+      font-size: 28px;
     }
 
     .dash {
@@ -403,7 +501,7 @@
     }
 
     body.mini .scorebug {
-      grid-template-columns: minmax(0, 1fr) 88px minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1fr) 70px minmax(0, 1fr);
     }
 
     body.mini .center {
@@ -430,36 +528,43 @@
 </head>
 <body>
   <main id="root" aria-live="polite">
-    <section id="scorebug" class="scorebug">
-      <div class="team home">
-        <div id="homeBadge" class="badge">HOM</div>
-        <div>
-          <div id="homeName" class="team-name">Home</div>
-          <div id="homeLabel" class="team-label">World Cup 2026</div>
-        </div>
+    <div class="top-row">
+      <div id="kickoff" class="kickoff" aria-label="Minuto del partido">
+        <span id="kickoffDigit0" class="time-part" data-value="-">-</span>
+        <span id="kickoffDigit1" class="time-part" data-value="-">-</span>
       </div>
 
-      <div class="center">
-        <div class="status-row">
-          <span id="status" class="status">Cargando</span>
-          <span id="meta" class="meta"></span>
+      <section id="scorebug" class="scorebug">
+        <div class="team home">
+          <div id="homeBadge" class="badge">HOM</div>
+          <div>
+            <div id="homeName" class="team-name">Home</div>
+            <div id="homeLabel" class="team-label">World Cup 2026</div>
+          </div>
         </div>
-        <div class="score">
-          <span id="homeScore">0</span>
-          <span class="dash">-</span>
-          <span id="awayScore">0</span>
-        </div>
-        <div id="penalties" class="meta hidden"></div>
-      </div>
 
-      <div class="team away">
-        <div>
-          <div id="awayName" class="team-name">Away</div>
-          <div id="awayLabel" class="team-label">Match</div>
+        <div class="center">
+          <div class="status-row">
+            <span id="status" class="status">Cargando</span>
+            <span id="meta" class="meta"></span>
+          </div>
+          <div class="score">
+            <span id="homeScore">0</span>
+            <span class="dash">-</span>
+            <span id="awayScore">0</span>
+          </div>
+          <div id="penalties" class="meta hidden"></div>
         </div>
-        <div id="awayBadge" class="badge">AWY</div>
-      </div>
-    </section>
+
+        <div class="team away">
+          <div>
+            <div id="awayName" class="team-name">Away</div>
+            <div id="awayLabel" class="team-label">Match</div>
+          </div>
+          <div id="awayBadge" class="badge">AWY</div>
+        </div>
+      </section>
+    </div>
 
     <section id="scorers" class="scorers hidden">
       <div id="homeScorers"></div>
@@ -475,6 +580,7 @@
       match: params.get("match") || params.get("id"),
       team: params.get("team"),
       mode: (params.get("mode") || "auto").toLowerCase(),
+      clock: params.get("clock"),
       interval: Math.max(15, Number(params.get("interval") || 30)),
       mini: !["1", "true", "yes"].includes((params.get("full") || "").toLowerCase()),
       compact: ["1", "true", "yes"].includes((params.get("compact") || "").toLowerCase()),
@@ -490,6 +596,11 @@
       awayName: document.getElementById("awayName"),
       homeLabel: document.getElementById("homeLabel"),
       awayLabel: document.getElementById("awayLabel"),
+      kickoff: document.getElementById("kickoff"),
+      kickoffDigits: [
+        document.getElementById("kickoffDigit0"),
+        document.getElementById("kickoffDigit1")
+      ],
       homeScore: document.getElementById("homeScore"),
       awayScore: document.getElementById("awayScore"),
       status: document.getElementById("status"),
@@ -508,6 +619,11 @@
       document.body.classList.add("mini");
     }
 
+    let activeGame = null;
+    let clockBaseSeconds = 0;
+    let clockBaseTimestamp = Date.now();
+    let lastClockValue = "";
+
     function text(value, fallback = "") {
       if (value === null || value === undefined) return fallback;
       const str = String(value);
@@ -521,6 +637,121 @@
       if (!match) return new Date(0);
       const [, mm, dd, yyyy, hh, min] = match;
       return new Date(Number(yyyy), Number(mm) - 1, Number(dd), Number(hh), Number(min));
+    }
+
+    function parseLocalDateParts(value) {
+      const raw = text(value);
+      const match = raw.match(/^(\d{2})\/(\d{2})\/(\d{4})\s+(\d{2}):(\d{2})/);
+      if (!match) return null;
+      const [, mm, dd, yyyy, hh, min] = match;
+      return {
+        year: Number(yyyy),
+        month: Number(mm),
+        day: Number(dd),
+        hour: Number(hh),
+        minute: Number(min)
+      };
+    }
+
+    const stadiumTimeZones = {
+      "1": "America/Mexico_City",
+      "2": "America/Mexico_City",
+      "3": "America/Mexico_City",
+      "4": "America/Chicago",
+      "5": "America/Chicago",
+      "6": "America/Chicago",
+      "7": "America/New_York",
+      "8": "America/New_York",
+      "9": "America/New_York",
+      "10": "America/New_York",
+      "11": "America/New_York",
+      "12": "America/Toronto",
+      "13": "America/Vancouver",
+      "14": "America/Los_Angeles",
+      "15": "America/Los_Angeles",
+      "16": "America/Los_Angeles"
+    };
+
+    function zonedDateToTimestamp(parts, timeZone) {
+      const utcGuess = Date.UTC(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute);
+      const formatter = new Intl.DateTimeFormat("en-US", {
+        timeZone,
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        hourCycle: "h23"
+      });
+      const zonedParts = formatter.formatToParts(new Date(utcGuess));
+      const read = (type) => Number(zonedParts.find((part) => part.type === type)?.value);
+      const asIfUtc = Date.UTC(read("year"), read("month") - 1, read("day"), read("hour"), read("minute"));
+      return utcGuess - (asIfUtc - utcGuess);
+    }
+
+    function kickoffTimestamp(game) {
+      const parts = parseLocalDateParts(game.local_date);
+      if (!parts) return parseDate(game.local_date).getTime();
+      const timeZone = stadiumTimeZones[text(game.stadium_id)] || Intl.DateTimeFormat().resolvedOptions().timeZone;
+      return zonedDateToTimestamp(parts, timeZone);
+    }
+
+    function parseClockSeconds(value) {
+      const raw = text(value);
+      const clock = raw.match(/^(\d{1,2}):(\d{2})$/);
+      if (clock) return Number(clock[1]) * 60 + Number(clock[2]);
+
+      const minute = raw.match(/^(\d{1,3})(?:\+(\d{1,2}))?'?$/);
+      if (minute) return (Number(minute[1]) + Number(minute[2] || 0)) * 60;
+
+      return null;
+    }
+
+    function estimatedLiveSeconds(game) {
+      if (options.clock) return parseClockSeconds(options.clock) || 0;
+
+      const apiSeconds = parseClockSeconds(game.time_elapsed);
+      if (apiSeconds !== null) return apiSeconds;
+
+      if (!isLive(game)) return isFinished(game) ? 90 * 60 : 0;
+
+      const elapsed = Math.floor((Date.now() - kickoffTimestamp(game)) / 1000);
+
+      if (!Number.isFinite(elapsed) || elapsed < 0) return 0;
+      return Math.min(elapsed, 99 * 60 + 59);
+    }
+
+    function setClockBase(game) {
+      activeGame = game;
+      clockBaseSeconds = estimatedLiveSeconds(game);
+      clockBaseTimestamp = Date.now();
+      renderMatchClock();
+    }
+
+    function currentClockSeconds() {
+      if (!activeGame) return 0;
+      if (!isLive(activeGame)) return clockBaseSeconds;
+      return clockBaseSeconds + Math.floor((Date.now() - clockBaseTimestamp) / 1000);
+    }
+
+    function renderMatchClock() {
+      const seconds = Math.max(0, Math.min(99 * 60 + 59, currentClockSeconds()));
+      const minutes = Math.floor(seconds / 60);
+      const value = String(minutes).padStart(2, "0");
+      const digits = value.slice(-2);
+
+      els.kickoffDigits.forEach((element, index) => {
+        element.textContent = digits[index];
+        element.dataset.value = digits[index];
+      });
+
+      if (lastClockValue && lastClockValue !== value) {
+        els.kickoff.classList.remove("flip");
+        void els.kickoff.offsetWidth;
+        els.kickoff.classList.add("flip");
+      }
+
+      lastClockValue = value;
     }
 
     function teamName(game, side) {
@@ -707,6 +938,7 @@
       setBadge(els.awayBadge, away);
       els.homeScore.textContent = homeScore;
       els.awayScore.textContent = awayScore;
+      setClockBase(game);
       els.homeLabel.textContent = text(game.home_team_label, "Home");
       els.awayLabel.textContent = text(game.away_team_label, "Away");
       els.status.textContent = label;
@@ -759,6 +991,7 @@
 
     load();
     window.setInterval(load, options.interval * 1000);
+    window.setInterval(renderMatchClock, 1000);
   </script>
 </body>
 </html>
