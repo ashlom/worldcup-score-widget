@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>World Cup Score Widget</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root {
+      --bg: rgba(7, 18, 28, 0.86);
+      --panel: rgba(255, 255, 255, 0.08);
+      --line: rgba(255, 255, 255, 0.18);
+      --text: #f7fbff;
+      --muted: rgba(247, 251, 255, 0.72);
+      --accent: #2ee6a6;
+      --danger: #ff4d5d;
+      --gold: #ffd166;
+      --shadow: rgba(0, 0, 0, 0.36);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: transparent;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+    }
+
+    body {
+      display: grid;
+      place-items: center;
+      padding: 18px;
+    }
+
+    .scorebug {
+      width: min(1120px, calc(100vw - 24px));
+      min-height: 112px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: center;
+      gap: 16px;
+      padding: 14px 18px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: linear-gradient(135deg, rgba(10, 28, 40, 0.92), var(--bg));
+      box-shadow: 0 18px 48px var(--shadow);
+      backdrop-filter: blur(12px);
+    }
+
+    .scorebug.compact {
+      min-height: 76px;
+      padding: 10px 14px;
+      gap: 10px;
+    }
+
+    .team {
+      display: grid;
+      grid-template-columns: 56px minmax(0, 1fr);
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .team.away {
+      grid-template-columns: minmax(0, 1fr) 56px;
+      text-align: right;
+    }
+
+    .badge {
+      width: 56px;
+      height: 56px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.1);
+      font-weight: 900;
+      letter-spacing: 0;
+      color: var(--accent);
+    }
+
+    .compact .badge {
+      width: 44px;
+      height: 44px;
+      font-size: 13px;
+    }
+
+    .team-name {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 26px;
+      line-height: 1.05;
+      font-weight: 850;
+    }
+
+    .compact .team-name {
+      font-size: 21px;
+    }
+
+    .team-label {
+      margin-top: 5px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .center {
+      min-width: 224px;
+      display: grid;
+      justify-items: center;
+      gap: 6px;
+      padding: 2px 8px;
+    }
+
+    .score {
+      display: grid;
+      grid-template-columns: 78px 26px 78px;
+      align-items: center;
+      justify-items: center;
+      gap: 5px;
+      font-variant-numeric: tabular-nums;
+      font-size: 54px;
+      line-height: 1;
+      font-weight: 950;
+    }
+
+    .compact .score {
+      grid-template-columns: 58px 18px 58px;
+      font-size: 40px;
+    }
+
+    .dash {
+      color: var(--muted);
+      font-size: 28px;
+      font-weight: 800;
+    }
+
+    .status-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 24px;
+      white-space: nowrap;
+    }
+
+    .status {
+      padding: 5px 9px;
+      border-radius: 4px;
+      background: var(--panel);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 850;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .status.live {
+      background: rgba(255, 77, 93, 0.18);
+      color: #fff;
+    }
+
+    .status.live::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      display: inline-block;
+      margin-right: 7px;
+      border-radius: 50%;
+      background: var(--danger);
+      box-shadow: 0 0 0 4px rgba(255, 77, 93, 0.18);
+      vertical-align: 1px;
+    }
+
+    .meta {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 650;
+    }
+
+    .scorers {
+      width: min(1120px, calc(100vw - 24px));
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 18px;
+      margin-top: 8px;
+      padding: 0 10px;
+      color: rgba(247, 251, 255, 0.84);
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+      font-size: 14px;
+      font-weight: 650;
+    }
+
+    .scorers div {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .scorers .away-scorers {
+      text-align: right;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .notice {
+      width: min(760px, calc(100vw - 24px));
+      padding: 18px 20px;
+      border: 1px solid rgba(255, 209, 102, 0.44);
+      border-radius: 8px;
+      background: rgba(23, 20, 11, 0.9);
+      color: #fff2c7;
+      font-size: 15px;
+      line-height: 1.45;
+      box-shadow: 0 16px 44px var(--shadow);
+    }
+
+    @media (max-width: 720px) {
+      body {
+        padding: 10px;
+      }
+
+      .scorebug {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+      }
+
+      .team.away {
+        grid-template-columns: 56px minmax(0, 1fr);
+        text-align: left;
+      }
+
+      .team.away .badge {
+        order: -1;
+      }
+
+      .center {
+        order: -1;
+        min-width: 0;
+      }
+
+      .team-name {
+        font-size: 22px;
+      }
+
+      .scorers {
+        grid-template-columns: 1fr;
+        gap: 4px;
+      }
+
+      .scorers .away-scorers {
+        text-align: left;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main id="root" aria-live="polite">
+    <section id="scorebug" class="scorebug">
+      <div class="team home">
+        <div id="homeBadge" class="badge">HOM</div>
+        <div>
+          <div id="homeName" class="team-name">Home</div>
+          <div id="homeLabel" class="team-label">World Cup 2026</div>
+        </div>
+      </div>
+
+      <div class="center">
+        <div class="status-row">
+          <span id="status" class="status">Cargando</span>
+          <span id="meta" class="meta"></span>
+        </div>
+        <div class="score">
+          <span id="homeScore">0</span>
+          <span class="dash">-</span>
+          <span id="awayScore">0</span>
+        </div>
+        <div id="penalties" class="meta hidden"></div>
+      </div>
+
+      <div class="team away">
+        <div>
+          <div id="awayName" class="team-name">Away</div>
+          <div id="awayLabel" class="team-label">Match</div>
+        </div>
+        <div id="awayBadge" class="badge">AWY</div>
+      </div>
+    </section>
+
+    <section id="scorers" class="scorers hidden">
+      <div id="homeScorers"></div>
+      <div id="awayScorers" class="away-scorers"></div>
+    </section>
+  </main>
+
+  <script>
+    const API_URL = "https://worldcup26.ir/get/games";
+    const params = new URLSearchParams(window.location.search);
+    const options = {
+      api: params.get("api") || API_URL,
+      match: params.get("match") || params.get("id"),
+      team: params.get("team"),
+      mode: (params.get("mode") || "auto").toLowerCase(),
+      interval: Math.max(15, Number(params.get("interval") || 30)),
+      compact: ["1", "true", "yes"].includes((params.get("compact") || "").toLowerCase()),
+      showScorers: !["0", "false", "no"].includes((params.get("scorers") || "1").toLowerCase())
+    };
+
+    const els = {
+      root: document.getElementById("root"),
+      scorebug: document.getElementById("scorebug"),
+      homeBadge: document.getElementById("homeBadge"),
+      awayBadge: document.getElementById("awayBadge"),
+      homeName: document.getElementById("homeName"),
+      awayName: document.getElementById("awayName"),
+      homeLabel: document.getElementById("homeLabel"),
+      awayLabel: document.getElementById("awayLabel"),
+      homeScore: document.getElementById("homeScore"),
+      awayScore: document.getElementById("awayScore"),
+      status: document.getElementById("status"),
+      meta: document.getElementById("meta"),
+      penalties: document.getElementById("penalties"),
+      scorers: document.getElementById("scorers"),
+      homeScorers: document.getElementById("homeScorers"),
+      awayScorers: document.getElementById("awayScorers")
+    };
+
+    if (options.compact) {
+      els.scorebug.classList.add("compact");
+    }
+
+    function text(value, fallback = "") {
+      if (value === null || value === undefined) return fallback;
+      const str = String(value);
+      if (!str || str.toLowerCase() === "null") return fallback;
+      return str;
+    }
+
+    function parseDate(value) {
+      const raw = text(value);
+      const match = raw.match(/^(\d{2})\/(\d{2})\/(\d{4})\s+(\d{2}):(\d{2})/);
+      if (!match) return new Date(0);
+      const [, mm, dd, yyyy, hh, min] = match;
+      return new Date(Number(yyyy), Number(mm) - 1, Number(dd), Number(hh), Number(min));
+    }
+
+    function teamName(game, side) {
+      return text(game[`${side}_team_name_en`], text(game[`${side}_team_label`], side));
+    }
+
+    function initials(name) {
+      const clean = text(name, "T").replace(/[^A-Za-z0-9 ]/g, " ").trim();
+      const words = clean.split(/\s+/).filter(Boolean);
+      if (!words.length) return "T";
+      if (words.length === 1) return words[0].slice(0, 3).toUpperCase();
+      return words.slice(0, 3).map((word) => word[0]).join("").toUpperCase();
+    }
+
+    function isLive(game) {
+      const state = text(game.time_elapsed).toLowerCase();
+      return state === "live" || state.includes("'") || /^\d+$/.test(state);
+    }
+
+    function isFinished(game) {
+      return text(game.finished).toLowerCase() === "true" || text(game.time_elapsed).toLowerCase() === "finished";
+    }
+
+    function statusLabel(game) {
+      const state = text(game.time_elapsed).toLowerCase();
+      if (isLive(game)) return text(game.time_elapsed, "LIVE").toUpperCase() === "LIVE" ? "LIVE" : text(game.time_elapsed);
+      if (isFinished(game)) return "FINAL";
+      return "PRÓXIMO";
+    }
+
+    function parseScorers(value) {
+      const raw = text(value);
+      if (!raw) return [];
+      return raw
+        .replace(/^\{|\}$/g, "")
+        .split(/","|",|,"/)
+        .map((item) => item.replace(/^"|"$/g, "").trim())
+        .filter(Boolean);
+    }
+
+    function formatMeta(game) {
+      const stage = text(game.group, text(game.type, "WC")).toUpperCase();
+      const date = text(game.local_date);
+      return date ? `${stage} · ${date}` : stage;
+    }
+
+    function pickGame(games) {
+      const sorted = [...games].sort((a, b) => parseDate(a.local_date) - parseDate(b.local_date));
+
+      if (options.match) {
+        return sorted.find((game) => String(game.id) === String(options.match)) || null;
+      }
+
+      if (options.team) {
+        const needle = options.team.toLowerCase();
+        const teamGames = sorted.filter((game) => {
+          return teamName(game, "home").toLowerCase().includes(needle) ||
+            teamName(game, "away").toLowerCase().includes(needle);
+        });
+        return chooseByMode(teamGames);
+      }
+
+      return chooseByMode(sorted);
+    }
+
+    function chooseByMode(games) {
+      if (!games.length) return null;
+      const live = games.find(isLive);
+      const upcoming = games.find((game) => !isFinished(game) && !isLive(game));
+      const latest = [...games].filter(isFinished).sort((a, b) => parseDate(b.local_date) - parseDate(a.local_date))[0];
+
+      if (options.mode === "live") return live || upcoming || latest || games[0];
+      if (options.mode === "next") return upcoming || live || latest || games[0];
+      if (options.mode === "latest") return latest || live || upcoming || games[0];
+      return live || upcoming || latest || games[0];
+    }
+
+    function manualGameFromParams() {
+      if (!params.has("home") && !params.has("away")) return null;
+      return {
+        id: "manual",
+        home_team_name_en: params.get("home") || "Local",
+        away_team_name_en: params.get("away") || "Visitante",
+        home_score: params.get("hs") || params.get("homeScore") || "0",
+        away_score: params.get("as") || params.get("awayScore") || "0",
+        time_elapsed: params.get("status") || "live",
+        group: params.get("stage") || "World Cup",
+        local_date: params.get("kickoff") || "",
+        finished: params.get("finished") || "FALSE",
+        home_scorers: params.get("homeScorers") || "",
+        away_scorers: params.get("awayScorers") || ""
+      };
+    }
+
+    function render(game, source = "api") {
+      const home = teamName(game, "home");
+      const away = teamName(game, "away");
+      const homeScore = text(game.home_score, "0");
+      const awayScore = text(game.away_score, "0");
+      const label = statusLabel(game);
+      const live = isLive(game);
+      const homeScorers = parseScorers(game.home_scorers);
+      const awayScorers = parseScorers(game.away_scorers);
+      const homePen = text(game.home_penalty_score);
+      const awayPen = text(game.away_penalty_score);
+
+      els.homeName.textContent = home;
+      els.awayName.textContent = away;
+      els.homeBadge.textContent = initials(home);
+      els.awayBadge.textContent = initials(away);
+      els.homeScore.textContent = homeScore;
+      els.awayScore.textContent = awayScore;
+      els.homeLabel.textContent = text(game.home_team_label, "Home");
+      els.awayLabel.textContent = text(game.away_team_label, "Away");
+      els.status.textContent = label;
+      els.status.classList.toggle("live", live);
+      els.meta.textContent = source === "manual" ? text(game.group, "Manual") : formatMeta(game);
+
+      if (homePen || awayPen) {
+        els.penalties.textContent = `Penales ${homePen || 0}-${awayPen || 0}`;
+        els.penalties.classList.remove("hidden");
+      } else {
+        els.penalties.classList.add("hidden");
+      }
+
+      if (options.showScorers && (homeScorers.length || awayScorers.length) && !options.compact) {
+        els.homeScorers.textContent = homeScorers.join(" · ");
+        els.awayScorers.textContent = awayScorers.join(" · ");
+        els.scorers.classList.remove("hidden");
+      } else {
+        els.scorers.classList.add("hidden");
+      }
+    }
+
+    function renderNotice(message) {
+      els.root.innerHTML = `<div class="notice">${message}</div>`;
+    }
+
+    async function load() {
+      const manual = manualGameFromParams();
+      if (manual) {
+        render(manual, "manual");
+        return;
+      }
+
+      try {
+        const response = await fetch(options.api, { cache: "no-store" });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const data = await response.json();
+        const games = Array.isArray(data) ? data : data.games;
+        if (!Array.isArray(games)) throw new Error("Formato de API desconocido");
+        const game = pickGame(games);
+        if (!game) throw new Error("No encontré partido para esos filtros");
+        render(game);
+      } catch (error) {
+        renderNotice(`No pude cargar el marcador. Revisa conexión/API o usa modo manual con parámetros: ?home=Argentina&away=Brasil&hs=1&as=0&status=LIVE`);
+        console.error(error);
+      }
+    }
+
+    load();
+    window.setInterval(load, options.interval * 1000);
+  </script>
+</body>
+</html>
