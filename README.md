@@ -1,75 +1,132 @@
-# World Cup Score Widget para OBS
+# World Cup Score Widget for OBS
 
-Widget gratis y local para mostrar resultados del Mundial 2026 en OBS como Browser Source.
+Free, public, browser-source scoreboard widget for World Cup streams.
 
-## Uso rápido
+Live demo:
 
-1. En OBS, agrega `+` -> `Browser`.
-2. Activa `Local file`.
-3. Selecciona `index.html`.
-4. Usa tamaño recomendado `430 x 120` para esquina de stream.
+```text
+https://ashlom.github.io/worldcup-score-widget/
+```
 
-La API usada es `https://worldcup26.ir/get/games`, del proyecto open source:
+Repository:
+
+```text
+https://github.com/ashlom/worldcup-score-widget
+```
+
+## Features
+
+- Works as an OBS Browser Source.
+- Transparent background for overlays.
+- Auto-selects live, next, or latest match.
+- Refreshes match data every 30 seconds by default.
+- Compact stream-corner layout by default.
+- Team names, scores, flags, live status, and scorers.
+- Manual mode for fallback or custom matches.
+- Static HTML/CSS/JS, no build step.
+
+## OBS Setup
+
+1. Add a new `Browser` source in OBS.
+2. Use this URL:
+
+```text
+https://ashlom.github.io/worldcup-score-widget/
+```
+
+3. Recommended size for a stream corner:
+
+```text
+430 x 120
+```
+
+4. Optional OBS settings:
+
+- Enable `Refresh browser when scene becomes active`.
+- Use `Refresh cache of current page` if the source gets stuck.
+
+## URL Options
+
+Show the current live match, or the next match if none is live:
+
+```text
+https://ashlom.github.io/worldcup-score-widget/?mode=live
+```
+
+Show a specific match:
+
+```text
+https://ashlom.github.io/worldcup-score-widget/?match=79
+```
+
+Show a team match:
+
+```text
+https://ashlom.github.io/worldcup-score-widget/?team=Argentina
+```
+
+Change refresh interval, minimum 15 seconds:
+
+```text
+https://ashlom.github.io/worldcup-score-widget/?interval=15
+```
+
+Hide scorers:
+
+```text
+https://ashlom.github.io/worldcup-score-widget/?scorers=0
+```
+
+Use the wider original layout:
+
+```text
+https://ashlom.github.io/worldcup-score-widget/?full=1
+```
+
+Manual mode:
+
+```text
+https://ashlom.github.io/worldcup-score-widget/?home=Argentina&away=Brasil&hs=1&as=0&status=LIVE&stage=Final
+```
+
+Manual mode with scorers:
+
+```text
+https://ashlom.github.io/worldcup-score-widget/?home=Argentina&away=Brasil&hs=2&as=1&status=LIVE&homeScorers=Messi%2022'&awayScorers=Vinicius%2051'
+```
+
+## Auto Mode
+
+Without parameters, the widget picks the match in this order:
+
+1. Live match.
+2. Next scheduled match.
+3. Latest finished match.
+
+## Data Source
+
+This widget reads match data from:
+
+```text
+https://worldcup26.ir/get/games
+```
+
+API project:
+
+```text
 https://github.com/rezarahiminia/worldcup2026
-
-## Parámetros útiles
-
-Puedes agregar parámetros al final de la ruta/URL.
-
-Mostrar partido exacto:
-
-```text
-index.html?match=79
 ```
 
-Mostrar partido de un equipo:
+The API is public and allows browser requests with CORS.
 
-```text
-index.html?team=Argentina
-```
+## Local Use
 
-Elegir modo:
+You can also download this repo and open `index.html` directly in OBS:
 
-```text
-index.html?mode=live
-index.html?mode=next
-index.html?mode=latest
-```
+1. Add a new `Browser` source.
+2. Enable `Local file`.
+3. Select `index.html`.
 
-El modo por defecto es el formato chico para stream, con banderas y goleadores en líneas separadas.
+## License
 
-Volver al formato ancho anterior:
-
-```text
-index.html?full=1
-```
-
-Modo compacto:
-
-```text
-index.html?compact=1
-```
-
-Ocultar goleadores:
-
-```text
-index.html?scorers=0
-```
-
-Cambiar frecuencia de actualización, mínimo 15 segundos:
-
-```text
-index.html?interval=30
-```
-
-Modo manual si la API falla o quieres controlar tú:
-
-```text
-index.html?home=Argentina&away=Brasil&hs=1&as=0&status=LIVE&stage=Final
-```
-
-## Notas
-
-- El fondo es transparente para stream.
-- El widget elige en este orden por defecto: partido en vivo, próximo partido, último finalizado.
-- La API permite CORS (`Access-Control-Allow-Origin: *`) y cachea por 30 segundos.
+MIT
