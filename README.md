@@ -8,6 +8,8 @@ Live demo:
 https://ashlom.github.io/worldcup-score-widget/
 ```
 
+![World Cup Score Widget preview](assets/preview.png)
+
 Repository:
 
 ```text
